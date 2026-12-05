@@ -160,7 +160,7 @@ void loop()
       } 
       else 
       {
-        if (selectedValue > 0) selectedValue-=5;
+        if (selectedValue > MIN_SPM_RATE) selectedValue -= SPM_RATE_INC;
         drawSendPage();
       }
       //drawSendPage();
@@ -174,7 +174,7 @@ void loop()
       } 
       else 
       {
-        selectedValue+=5;
+        if (selectedValue < MAX_SPM_RATE) selectedValue += SPM_RATE_INC;
         drawSendPage();
       }
       //drawSendPage();
