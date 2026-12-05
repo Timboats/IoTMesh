@@ -10,7 +10,7 @@
 #include "painlessMesh.h" // For mesh wifi
 
 // CONSTANTS
-#define   MESH_PREFIX     "IoTHub"     // Mesh WiFI name
+#define   MESH_PREFIX     "sep_test"     // Mesh WiFI name
 #define   MESH_PASSWORD   "IOAIHTHG"   // Mesh password
 #define   MESH_PORT       5555         // Mesh port
 #define WAKEUP_TIME_SEC 60
@@ -101,14 +101,24 @@ void setup() {
 
 // Send message to root
 void sendMessage() {
-  String msg = "Callback:" + receivedMsg;
   uint32_t rootId = getRootId(mesh.asNodeTree());
-  // Serial.printf("sending %s to %u\n", msg, rootId);
-  mesh.sendSingle(rootId, msg);
-  if(atoi(receivedMsg.c_str()) == -2) {
-    taskSendMessage.setInterval( random( TASK_SECOND * 1, TASK_SECOND * 1.5)); 
+  mesh.sendSingle(rootId, "CB:" + receivedMsg);
+
+  const unsigned long BATTERY_INTERVAL = 15 * 1000; //5 mins
+  static unsigned long lastBatterySend = -BATTERY_INTERVAL;
+  const int batPin = 4; //pin connection
+
+  if (millis() - lastBatterySend >= BATTERY_INTERVAL) {
+    lastBatterySend = millis();
+    uint32_t pinMv = analogReadMilliVolts(batPin);
+    Serial.print(pinMv);
+    mesh.sendSingle(rootId, "BAT:" + String(pinMv));
+  }
+
+  if (atoi(receivedMsg.c_str()) == -2) {
+    taskSendMessage.setInterval(random(TASK_SECOND * 1, TASK_SECOND * 1.5));
   } else {
-    taskSendMessage.setInterval( random( TASK_SECOND * 0.1, TASK_SECOND * 0.2 ));
+    taskSendMessage.setInterval(random(TASK_SECOND * 0.1, TASK_SECOND * 0.2));
   }
 }
 

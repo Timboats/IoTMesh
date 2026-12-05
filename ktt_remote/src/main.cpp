@@ -12,6 +12,8 @@
 #include <WiFi.h>
 #include <TFT_eSPI.h>
 
+#include <vector>
+std::vector<std::vector<uint32_t>> batVals;  // [[id, pct], [id, pct], ...]
 
 // TASK HANDLERS
 TaskHandle_t uiHandler;
@@ -269,9 +271,37 @@ void sendToDevice(int deviceId, int value)
   }
 }
 
-void receivedCallback(uint32_t from, String &msg) 
-{
-  Serial.printf("⬅️  Got `%s` from Node %u\n", msg.c_str(), from);
+void receivedCallback(uint32_t from, String &msg){
+  
+  if (msg.startsWith("BAT:")) {
+    //Serial.println(msg);
+    int pinVolts = msg.substring(4).toInt();
+    const float dividerRatio = 33000.0f / (9000.0f + 33000.0f);
+    //Serial.printf("%d\n", pinVolts);
+    float normalized = pinVolts / dividerRatio / 1000;
+    //Serial.printf("normalized: %f\n", normalized);
+
+    uint32_t batPct = (uint32_t)((normalized - 3.0f) / (4.2f - 3.0f) * 100.0f);
+
+    bool trainerFound = false;
+    for (size_t i = 0; i < batVals.size(); i++) {
+      if (batVals[i][0] == from) {
+        batVals[i][1] = batPct;
+        trainerFound = true;
+        for(size_t j = 0; j < batVals.size(); j++){
+          Serial.printf("Node %u: %u%%\n", batVals[j][0], batVals[j][1]);
+        }
+        break;
+      }
+    }
+    if (!trainerFound) {
+      batVals.push_back({from, batPct});
+    }
+  }
+  else if (msg.startsWith("CB:")) {
+    String value = msg.substring(3);
+    Serial.printf("⬅️  Got `%s` from Node %u\n", value.c_str(), from);
+  }
 }
 
 void initMesh() 
