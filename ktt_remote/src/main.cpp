@@ -39,7 +39,7 @@ TFT_eSPI tft = TFT_eSPI();
 bool otaEnable = false;
 int selectedDevice = 1;
 int totalDevices = 0; // Mesh should still be stable with 10 devices connected
-int selectedValue = 150;
+int selectedValue = 225;
 uint8_t focusIndex = 0;
 uint8_t currentPage = NO_CONNECT_PAGE;
 
@@ -160,7 +160,7 @@ void loop()
       } 
       else 
       {
-        if (selectedValue > 0) selectedValue--;
+        if (selectedValue > 0) selectedValue-=5;
         drawSendPage();
       }
       //drawSendPage();
@@ -174,7 +174,7 @@ void loop()
       } 
       else 
       {
-        selectedValue++;
+        selectedValue+=5;
         drawSendPage();
       }
       //drawSendPage();
@@ -240,8 +240,9 @@ void drawSendPage()
     tft.setTextColor(ILI9341_WHITE, ILI9341_BLACK);
   }
   tft.setCursor(20, y1);
-  tft.print("Value:  ");
+  tft.print("Rate:  ");
   tft.print(selectedValue);
+  tft.print(" SPM");
 
   // Footer legend
   tft.setTextSize(1);
