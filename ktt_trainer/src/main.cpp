@@ -4,16 +4,9 @@
 #include "soc/interrupts.h"
 #include "esp_intr_alloc.h"
 #include "esp_sleep.h"
-// THIS IS NODE 3944100465
-
-// LIBRARIES
 #include "painlessMesh.h" // For mesh wifi
-
-// CONSTANTS
-#define   MESH_PREFIX     "IoTHub"     // Mesh WiFI name
-#define   MESH_PASSWORD   "IOAIHTHG"   // Mesh password
-#define   MESH_PORT       5555         // Mesh port
-#define WAKEUP_TIME_SEC 60
+#include "config.h"
+// THIS IS NODE 3944100465
 
 // FUNCTION DECLARATIONS(PLATIO MIGRATION ADDITION)
 void receivedCallback( uint32_t from, String &msg );
@@ -27,7 +20,6 @@ void IRAM_ATTR connectionTimerISR(void *arg);
 
 // GLOBAL VARIABLES
 // PINS
-int ledPin = 5;
 bool ledState = false;
 uint32_t remoteId;
 uint32_t initConnectionAlarmVal = 150000;
@@ -71,7 +63,7 @@ void setUpMesh()
 
 void setup() {
   Serial.begin(115200);
-  pinMode(ledPin, OUTPUT);
+  pinMode(GREEN_LED_PIN, OUTPUT);
 
   esp_sleep_wakeup_cause_t wakeup_reason = esp_sleep_get_wakeup_cause();
   if (wakeup_reason == ESP_SLEEP_WAKEUP_TIMER) 
@@ -86,9 +78,9 @@ void setup() {
 
     while(millis() - currTime < 6000)
     {
-      digitalWrite(ledPin, HIGH);
+      digitalWrite(GREEN_LED_PIN, HIGH);
       delay(200);
-      digitalWrite(ledPin, LOW);
+      digitalWrite(GREEN_LED_PIN, LOW);
       delay(200);
     }
   
@@ -169,10 +161,12 @@ void nodeTimeAdjustedCallback(int32_t offset) {
 unsigned long blinkTempo(int tempo, unsigned long lastBlinkTime) {
   unsigned long newBlinkTime = lastBlinkTime;
   //Serial.printf("millis() - tempo/1024 * 1000 > lastBlinkTime: %d - %d > %d\n", millis(), tempo, lastBlinkTime);
-  float bpm = (60000.0 / tempo) * 4;
-  if (millis() * 1000 - bpm * 1000 > lastBlinkTime * 1000) {
+  float spm = (60000.0 / tempo);
+  if (micros() - spm * 1000 > lastBlinkTime * 1000) {
     Serial.printf("ledState %d\n", ledState);
-    digitalWrite(ledPin, ledState);
+    digitalWrite(GREEN_LED_PIN, HIGH);
+    delay(500);
+    digitalWrite(GREEN_LED_PIN, LOW);
     ledState = !ledState;
     newBlinkTime = millis();
   }
@@ -222,7 +216,7 @@ void IRAM_ATTR connectionTimerISR(void *arg)
 void loop() 
 {
     mesh.update();
-    //analogWrite(ledPin, lastValue / 4);
+    //analogWrite(GREEN_LED_PIN, lastValue / 4);
     //Serial.printf("output value: %d\n", lastValue / 4);
     lastBlinkTime = blinkTempo(lastValue, lastBlinkTime);
 }
