@@ -162,7 +162,12 @@ unsigned long blinkTempo(int tempo, unsigned long lastBlinkTime) {
   unsigned long newBlinkTime = lastBlinkTime;
   //Serial.printf("millis() - tempo/1024 * 1000 > lastBlinkTime: %d - %d > %d\n", millis(), tempo, lastBlinkTime);
   float spm = (60000.0 / tempo);
-  if (micros() - spm * 1000 > lastBlinkTime * 1000) {
+  if(tempo == 1)
+  {
+    // When a rate of 1 is sent by the remote this completely turns off the LED(using 1 since a rate of 1spm isn't realistic and the min the remote can send is 10 spm)
+    digitalWrite(GREEN_LED_PIN, LOW);
+  }
+  else if (micros() - spm * 1000 > lastBlinkTime * 1000) {
     Serial.printf("ledState %d\n", ledState);
     digitalWrite(GREEN_LED_PIN, HIGH);
     delay(500);

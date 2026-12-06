@@ -253,6 +253,8 @@ void drawSendPage()
 
 void sendToDevice(int deviceId, int value) 
 {
+  // TODO actually add a UI element to completely turn off the LED later and set MIN_SPM_RATE back to 10
+  value = (value <= 1) ? value + 1 : value; // 0 can't be used to indciate turning off the device so a 1 has to be used instead(so if the user intends to send a 1spm its really sending 2)
   SimpleList<uint32_t> nodes = mesh.getNodeList();
   int numNodes = nodes.size();
   totalDevices = numNodes;

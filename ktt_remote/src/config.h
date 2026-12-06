@@ -31,7 +31,7 @@
 #define NO_CONNECT_PAGE 0 // UI No connection page
 #define SEND_PAGE 1 // UI send to trainer page
 
-#define MIN_SPM_RATE 10
+#define MIN_SPM_RATE 0
 #define MAX_SPM_RATE 300
 #define SPM_RATE_INC 5 // the amount the tempo rate increments and decrements
 
