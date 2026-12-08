@@ -20,7 +20,6 @@ void IRAM_ATTR connectionTimerISR(void *arg);
 
 // GLOBAL VARIABLES
 // PINS
-bool ledState = false;
 uint32_t remoteId;
 uint32_t initConnectionAlarmVal = 150000;
 
@@ -167,13 +166,12 @@ unsigned long blinkTempo(int tempo, unsigned long lastBlinkTime) {
     // When a rate of 1 is sent by the remote this completely turns off the LED(using 1 since a rate of 1spm isn't realistic and the min the remote can send is 10 spm)
     digitalWrite(GREEN_LED_PIN, LOW);
   }
-  else if (micros() - spm * 1000 > lastBlinkTime * 1000) {
-    Serial.printf("ledState %d\n", ledState);
+  else if (micros() - spm * 1000 > lastBlinkTime) {
+    Serial.printf("led ON\n");
     digitalWrite(GREEN_LED_PIN, HIGH);
-    delay(500);
+    newBlinkTime = micros();
+    delay(LED_PULSE_TIME_MS);
     digitalWrite(GREEN_LED_PIN, LOW);
-    ledState = !ledState;
-    newBlinkTime = millis();
   }
 
   return newBlinkTime;
