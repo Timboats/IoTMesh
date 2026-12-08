@@ -8,7 +8,7 @@
 #define GREEN_LED_PIN 5
 
 // CONSTANTS
-#define   MESH_PREFIX     "sep_test"     // Mesh WiFI name
+#define   MESH_PREFIX     "IoTHub"     // Mesh WiFI name
 #define   MESH_PASSWORD   "IOAIHTHG"   // Mesh password
 #define   MESH_PORT       5555         // Mesh port
 #define WAKEUP_TIME_SEC 60
